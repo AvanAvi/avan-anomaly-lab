@@ -208,16 +208,16 @@ export default function EMDriveTransition({
               <span className={stage >= 1 ? "text-signal" : "text-white/20"}>50,000</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-white/40">Thrust</span>
+              <span className="text-white/40">Claimed thrust</span>
               <span className={stage >= 2 ? "font-medium text-terminal-amber" : "text-white/20"}>
-                {stage >= 2 ? "750 mN" : "---"}
+                {stage >= 2 ? "a few mN" : "---"}
               </span>
             </div>
           </div>
 
           {stage >= 2 && (
             <p className="mt-6 max-w-xs font-mono text-xs text-terminal-amber/80">
-              Newton disagrees. Conservation of momentum, technically violated.
+              Careful lab tests traced the measured thrust to thermal and test-rig artifacts.
             </p>
           )}
         </div>
