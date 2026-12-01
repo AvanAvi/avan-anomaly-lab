@@ -2,10 +2,10 @@
 // Data model and content for the Research section. Everything the UI
 // needs (index cards, project pages, the diagram component) reads from
 // PROJECTS below, so a new project is one array entry, not a new page.
+// The live site only shows entries marked `published: true`; while none
+// are, the whole Research section is left out of the site.
 
-import { HYPERSONIC_TPS_PAPER } from "@/lib/papers/hypersonic-tps";
-
-export type ResearchTheme = "propulsion" | "population" | "resources";
+export type ResearchTheme = "population" | "resources";
 
 export type ResearchStatus = "active" | "developing" | "dormant";
 
@@ -16,7 +16,6 @@ export const STATUS_COPY: Record<ResearchStatus, { label: string; tone: "positiv
 };
 
 export const THEME_LABEL: Record<ResearchTheme, string> = {
-  propulsion: "Unconventional Propulsion",
   population: "Systems & Population",
   resources: "Resource Balancing",
 };
@@ -50,6 +49,8 @@ export interface ResearchPaper {
   summary: string;
   /** Path to a shareable PDF under /public. Leave unset until one exists. */
   pdfUrl?: string;
+  /** Optional limits statement shown under the at-a-glance readout. */
+  caveat?: string;
 }
 
 export interface ResearchProject {
@@ -67,6 +68,12 @@ export interface ResearchProject {
   writing: WritingPiece[];
   relatedExperiments?: string[];
   paper?: ResearchPaper;
+  /**
+   * Only published projects reach the live site. Leave this false while
+   * a project is still a draft; flip it to true once there is real,
+   * public output to point at.
+   */
+  published: boolean;
 }
 
 /**
@@ -80,60 +87,6 @@ export const PEN_NAME_LABEL = PEN_NAME ?? "a name not yet public";
 
 export const PROJECTS: ResearchProject[] = [
   {
-    slug: "unconventional-propulsion",
-    theme: "propulsion",
-    title: "Unconventional Propulsion",
-    thesis:
-      "Could fusion-reactor materials protect an air-breathing vehicle at Mach 15 to 30? A corrected reanalysis finds the feasible envelope far narrower than first claimed.",
-    abstract:
-      "A working framework for evaluating unconventional propulsion concepts, electromagnetic drives, exotic atmospheric flight regimes, and the rest, on energy accounting and materials science first, before engineering feasibility is even discussed. Most claims in this space die at the first law of thermodynamics. The interesting ones do not, and the framework exists to tell the difference quickly. Its most developed thread is the working paper above: what would have to be true about materials and thermal loads for sustained air-breathing flight far above Mach 10 to be possible at all.",
-    status: "active",
-    statusNote: "V2 working paper drafted October 2026. Not yet submitted or peer reviewed.",
-    paper: HYPERSONIC_TPS_PAPER,
-    questions: [
-      "Where does an unconventional propulsion claim fail on energy accounting alone, before any engineering objection is needed?",
-      "What is the actual thermal ceiling for sustained hypersonic flight: a materials problem, or a materials science problem we have not funded yet?",
-      "Which parts of electromagnetic propulsion are an efficiency argument, and which are a different physics argument wearing efficiency language?",
-      "If a concept survives the energy and thermal filters, what is the smallest experiment that would falsify it cheaply?",
-    ],
-    methodology: [
-      "First-principles energy and thermal budgeting applied before a concept is taken seriously",
-      "Literature synthesis across aerospace engineering, plasma physics, and materials science",
-      "Explicit separation of what current physics permits from what is currently buildable",
-    ],
-    keyIdeas: [
-      {
-        label: "Energy accounting first",
-        detail:
-          "Any concept gets checked against conservation of energy and momentum before its engineering is discussed. This filters out most of the internet's propulsion claims in one step.",
-      },
-      {
-        label: "Thermal is the real bottleneck",
-        detail:
-          "At extreme atmospheric speeds, the limiting factor is usually not thrust, it is keeping the airframe from becoming part of the exhaust.",
-      },
-      {
-        label: "Buildable is a separate axis from possible",
-        detail:
-          "Physically permitted and currently buildable are different questions, and conflating them is where most speculative propulsion writing goes wrong.",
-      },
-    ],
-    writing: [
-      {
-        title: "The Energy Budget Test",
-        excerpt:
-          "A short filter for propulsion claims: draw the energy diagram before reading the marketing copy.",
-      },
-      {
-        title: "What Mach 30 Actually Costs",
-        excerpt:
-          "Notes on thermal load, ablation, and why the atmosphere fights back harder than the vacuum ever does.",
-        penName: true,
-      },
-    ],
-    relatedExperiments: ["Reduced-order thermal model for leading-edge heating at extreme Mach"],
-  },
-  {
     slug: "minimum-viable-population",
     theme: "population",
     title: "Minimum Viable Population",
@@ -142,6 +95,7 @@ export const PROJECTS: ResearchProject[] = [
     abstract:
       "A systems framing of long-term human survival: the smallest self-sustaining population that preserves genetic health, technological competence, and social resilience across generations, without collapsing into either extinction or a fragile monoculture. Population size is one variable among several, genetics, resource loops, social structure, and dependency on lost technology all move together, and the interesting failure modes live in the interactions, not any single number.",
     status: "developing",
+    published: false,
     statusNote: "Framing the problem and its constraints before attaching numbers to it.",
     questions: [
       "What genetic diversity floor actually prevents long-term collapse, and how does it trade off against social cohesion at small scale?",
@@ -188,6 +142,7 @@ export const PROJECTS: ResearchProject[] = [
     abstract:
       "A framework for modeling resource allocation in constrained systems, drawing on optimization, feedback control, and network theory. The core interest is not the allocation itself but the feedback loops that should keep it in equilibrium: what makes a resource network self-correct instead of oscillate or collapse, and how much of that comes down to the speed and honesty of the signal telling the system it is off balance.",
     status: "developing",
+    published: false,
     statusNote: "Building the modeling framework before applying it to specific systems.",
     questions: [
       "How much of a resource system's stability comes from its allocation rule versus the speed of its feedback signal?",
@@ -228,6 +183,12 @@ export const PROJECTS: ResearchProject[] = [
   },
 ];
 
+/** The projects the live site shows. Everything in the UI reads this, not PROJECTS. */
+export const PUBLISHED_PROJECTS: ResearchProject[] = PROJECTS.filter((p) => p.published);
+
+/** True when there is at least one published project, i.e. the section should exist. */
+export const HAS_PUBLISHED_RESEARCH = PUBLISHED_PROJECTS.length > 0;
+
 export function getProject(slug: string): ResearchProject | undefined {
-  return PROJECTS.find((p) => p.slug === slug);
+  return PUBLISHED_PROJECTS.find((p) => p.slug === slug);
 }

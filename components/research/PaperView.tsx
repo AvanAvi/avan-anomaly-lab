@@ -4,13 +4,13 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import ResponseForm from "@/components/research/ResponseForm";
 import { ResearchPaper, ResearchProject, STATUS_COPY, THEME_LABEL } from "@/lib/research";
 
-interface ContentsEntry {
+export interface ContentsEntry {
   id: string;
   index: string;
   label: string;
 }
 
-interface GlanceItem {
+export interface GlanceItem {
   value: string;
   label: string;
   detail: string;
@@ -96,12 +96,11 @@ export default function PaperView({
                 </div>
               ))}
             </div>
-            <p className="mt-6 border-l-2 border-terminal-amber/50 pl-4 font-sans text-sm leading-relaxed text-white/60">
-              A model-based study built entirely from public literature. It does not establish that Mach 25 cruise
-              is achievable, let alone Mach 30. Its results hold for one fixed reference vehicle at a constant
-              30 km cruise altitude under steady-state heating, and the propulsion performance it assumes has not
-              been demonstrated.
-            </p>
+            {paper.caveat && (
+              <p className="mt-6 border-l-2 border-terminal-amber/50 pl-4 font-sans text-sm leading-relaxed text-white/60">
+                {paper.caveat}
+              </p>
+            )}
           </Reveal>
 
           <Reveal delay={0.25}>

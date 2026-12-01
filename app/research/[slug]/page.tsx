@@ -1,33 +1,22 @@
-import "katex/dist/katex.min.css";
 import { notFound } from "next/navigation";
 import BackLink from "@/components/ui/BackLink";
 import FieldBackground from "@/components/effects/FieldBackground";
 import Reveal from "@/components/ui/Reveal";
 import StatusBadge from "@/components/ui/StatusBadge";
-import PaperView from "@/components/research/PaperView";
+import PaperView, { ContentsEntry, GlanceItem } from "@/components/research/PaperView";
 import ResearchDiagram from "@/components/research/ResearchDiagram";
 import ResponseForm from "@/components/research/ResponseForm";
-import HypersonicTpsPaper, {
-  AT_A_GLANCE as HYPERSONIC_TPS_GLANCE,
-  CONTENTS as HYPERSONIC_TPS_CONTENTS,
-} from "@/components/research/papers/HypersonicTpsPaper";
 import { getProject, STATUS_COPY, THEME_LABEL } from "@/lib/research";
 
 // Rendered on the server so paper equations are typeset at build time
 // and no math runtime ships to the browser. Interactive pieces (Reveal,
 // ResponseForm) are client components nested inside.
 
-/** Paper bodies keyed by project slug. */
-const PAPER_BODIES: Record<
-  string,
-  { Body: () => JSX.Element; contents: typeof HYPERSONIC_TPS_CONTENTS; glance: typeof HYPERSONIC_TPS_GLANCE }
-> = {
-  "unconventional-propulsion": {
-    Body: HypersonicTpsPaper,
-    contents: HYPERSONIC_TPS_CONTENTS,
-    glance: HYPERSONIC_TPS_GLANCE,
-  },
-};
+/**
+ * Paper bodies keyed by project slug. A project with a written paper
+ * adds its body component (under components/research/papers/) here.
+ */
+const PAPER_BODIES: Record<string, { Body: () => JSX.Element; contents: ContentsEntry[]; glance: GlanceItem[] }> = {};
 
 export default function ResearchProjectPage({ params }: { params: { slug: string } }) {
   const project = getProject(params.slug);

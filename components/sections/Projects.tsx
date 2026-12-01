@@ -3,13 +3,7 @@
 import { useTransition } from "@/app/transition-provider";
 import Reveal from "@/components/ui/Reveal";
 import SignalButton from "@/components/ui/SignalButton";
-import StatsRow from "@/components/ui/StatsRow";
-
-const STATS = [
-  { value: "12+", label: "Projects" },
-  { value: "8", label: "Tech Stacks" },
-  { value: "∞", label: "Bugs Fixed" },
-];
+import { PROJECTS } from "@/lib/projects";
 
 export default function Projects() {
   const { startTransition } = useTransition();
@@ -32,12 +26,24 @@ export default function Projects() {
         </Reveal>
 
         <Reveal delay={0.2} className="mt-14">
-          <StatsRow stats={STATS} />
+          <ul className="border-t border-line">
+            {PROJECTS.map((project) => (
+              <li
+                key={project.slug}
+                className="grid gap-2 border-b border-line py-6 sm:grid-cols-[12rem_1fr] sm:gap-8"
+              >
+                <span className="font-display text-xl text-white">{project.title}</span>
+                <span className="font-sans text-sm leading-relaxed text-white/50">
+                  {project.tagline}
+                </span>
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
         <Reveal delay={0.3}>
           <div className="mt-12">
-            <SignalButton variant="primary" onClick={() => startTransition("/projects", "projects")}>
+            <SignalButton variant="primary" onClick={() => startTransition("/projects", "workshop")}>
               Enter the workshop
             </SignalButton>
           </div>

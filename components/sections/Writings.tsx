@@ -2,8 +2,11 @@
 
 import { useTransition } from "@/app/transition-provider";
 import Reveal from "@/components/ui/Reveal";
+import { HAS_SCIENCE_ARTICLES } from "@/lib/writing";
 
 interface WritingCategory {
+  /** False hides the card, e.g. while its page has nothing published. */
+  visible: boolean;
   glyph: string;
   title: string;
   description: string;
@@ -13,7 +16,7 @@ interface WritingCategory {
   transitionType: "science" | "philosophy" | "reading";
 }
 
-const CATEGORIES: WritingCategory[] = [
+const ALL_CATEGORIES: WritingCategory[] = [
   {
     glyph: "⚛",
     title: "Science & Tech",
@@ -22,6 +25,7 @@ const CATEGORIES: WritingCategory[] = [
     topics: ["Spring Boot", "Security", "CI/CD", "Systems"],
     cta: "Read the notes",
     destination: "/science",
+    visible: HAS_SCIENCE_ARTICLES,
     transitionType: "science",
   },
   {
@@ -32,6 +36,7 @@ const CATEGORIES: WritingCategory[] = [
     topics: ["Consciousness", "AI Ethics", "Free Will", "Meaning"],
     cta: "Enter the school",
     destination: "/philosophy",
+    visible: true,
     transitionType: "philosophy",
   },
   {
@@ -42,9 +47,12 @@ const CATEGORIES: WritingCategory[] = [
     topics: ["Sci-Fi", "Philosophy", "Essays", "Dystopia"],
     cta: "Browse the shelf",
     destination: "/reading",
+    visible: true,
     transitionType: "reading",
   },
 ];
+
+const CATEGORIES = ALL_CATEGORIES.filter((category) => category.visible);
 
 export default function Writings() {
   const { startTransition } = useTransition();
@@ -59,7 +67,7 @@ export default function Writings() {
           </h2>
         </Reveal>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-3">
+        <div className={`mt-16 grid gap-6 ${CATEGORIES.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
           {CATEGORIES.map((category, index) => (
             <Reveal key={category.title} delay={index * 0.1}>
               <button

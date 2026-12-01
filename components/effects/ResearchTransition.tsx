@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 const INDEX_LINES = [
-  { path: "propulsion/", note: "reading" },
+  { path: "theses/", note: "reading" },
   { path: "population/", note: "reading" },
   { path: "resources/", note: "reading" },
   { path: "archive.index", note: "ok" },
