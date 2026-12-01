@@ -23,14 +23,6 @@ const CREDENTIALS: Credential[] = [
     description:
       "Where questions became more valuable than answers, and research turned out to be organized curiosity.",
   },
-  {
-    index: "03",
-    kind: "Doctorate",
-    title: "Engineering Doctorate",
-    description:
-      '"Nothing really matters." But if it did, this is where theory met reality.',
-    note: "Title acquired. Ego optional.",
-  },
 ];
 
 export default function About() {
