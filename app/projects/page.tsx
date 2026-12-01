@@ -7,143 +7,65 @@ import Reveal from "@/components/ui/Reveal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import StatsRow from "@/components/ui/StatsRow";
 import TagChip from "@/components/ui/TagChip";
+import { Project, PROJECTS, STATUS_LABELS } from "@/lib/projects";
 
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  status: "completed" | "in-progress" | "experimental";
-  github?: string;
-  demo?: string;
-  /** True for entries that stand in for a future real project. */
-  sample?: boolean;
-}
-
-// Everything but the first entry is sample data (see the "sample" flag).
-// Swap in real projects, same shape, links included, whenever they exist.
-const PROJECTS: Project[] = [
-  {
-    id: 1,
-    title: "AvanAnomalyLab.net",
-    description:
-      "This portfolio, the one you are reading right now. Built with Next.js, Three.js for the transition effects, and a fair amount of trial and error on the color palette.",
-    tags: ["Next.js", "React", "Three.js", "Tailwind"],
-    status: "in-progress",
-  },
-  {
-    id: 2,
-    title: "Neural Network Playground",
-    description:
-      "Interactive visualization of neural networks. Watch neurons fire, adjust weights in real time, and finally understand what backpropagation actually does.",
-    tags: ["Python", "TensorFlow", "WebGL", "D3.js"],
-    status: "completed",
-    sample: true,
-  },
-  {
-    id: 3,
-    title: "Terminal Portfolio CLI",
-    description:
-      "For browsing a portfolio from the command line. Supports vim keybindings, because that is the kind of person who would build this.",
-    tags: ["Rust", "CLI", "TUI", "Cross-platform"],
-    status: "completed",
-    sample: true,
-  },
-  {
-    id: 4,
-    title: "Quantum Random Generator",
-    description:
-      "Harvesting true randomness from quantum fluctuations. Or pretending to, while using Math.random with extra steps.",
-    tags: ["Quantum", "API", "Node.js", "Redis"],
-    status: "experimental",
-    sample: true,
-  },
-  {
-    id: 5,
-    title: "GitFlow Automator",
-    description:
-      "Automates git workflows so there is more time for writing code and less time resolving merge conflicts. Handles rebasing without the existential dread.",
-    tags: ["Go", "Git", "DevOps", "CLI"],
-    status: "completed",
-    sample: true,
-  },
-  {
-    id: 6,
-    title: "Anomaly Detector AI",
-    description:
-      "A machine learning system that detects anomalies in time-series data. Currently being trained to detect poor life decisions before they happen.",
-    tags: ["Python", "PyTorch", "FastAPI", "Docker"],
-    status: "in-progress",
-    sample: true,
-  },
-];
-
-// Derived once from the module-level PROJECTS constant, not on every render.
+// Derived once from the module-level PROJECTS list, not on every render.
 const ALL_TAGS = Array.from(new Set(PROJECTS.flatMap((p) => p.tags)));
 const STATS = [
-  { value: PROJECTS.length, label: "Total builds" },
-  { value: PROJECTS.filter((p) => p.status === "completed").length, label: "Deployed" },
-  { value: PROJECTS.filter((p) => p.status === "in-progress").length, label: "In progress" },
-  { value: PROJECTS.filter((p) => p.status === "experimental").length, label: "Experimental" },
+  { value: PROJECTS.length, label: "Projects" },
+  { value: PROJECTS.filter((p) => p.status === "released").length, label: "Released" },
+  { value: PROJECTS.filter((p) => p.status === "active").length, label: "Active" },
 ];
-
-const STATUS_LABELS: Record<Project["status"], { label: string; tone: "positive" | "active" | "neutral" }> = {
-  completed: { label: "Deployed", tone: "positive" },
-  "in-progress": { label: "Building", tone: "active" },
-  experimental: { label: "Experimental", tone: "neutral" },
-};
 
 function ProjectCard({ project }: { project: Project }) {
   const status = STATUS_LABELS[project.status];
 
   return (
-    <div className="group flex h-full flex-col border border-line p-6 transition-colors duration-300 hover:border-signal/40">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <h2 className="font-display text-xl text-white">{project.title}</h2>
+    <article className="group flex h-full flex-col border border-line p-6 transition-colors duration-300 hover:border-signal/40 md:p-8">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <h2 className="font-display text-2xl text-white md:text-3xl">{project.title}</h2>
         <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
       </div>
+      <p className="mb-5 font-mono text-[11px] tracking-wide text-white/35">{project.years}</p>
 
-      {project.sample && (
-        <span className="mb-3 inline-block w-fit border border-line-strong px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/30">
-          SAMPLE
-        </span>
-      )}
+      <p className="mb-5 font-sans text-sm leading-relaxed text-white/60">{project.summary}</p>
 
-      <p className="mb-4 flex-1 font-sans text-sm leading-relaxed text-white/50">
-        {project.description}
-      </p>
+      <ul className="mb-6 flex-1 space-y-2">
+        {project.highlights.map((point) => (
+          <li key={point} className="flex gap-3 font-sans text-sm leading-relaxed text-white/50">
+            <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 bg-signal/60" />
+            {point}
+          </li>
+        ))}
+      </ul>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap gap-2">
         {project.tags.map((tag) => (
           <TagChip key={tag}>{tag}</TagChip>
         ))}
       </div>
 
-      {(project.github || project.demo) && (
-        <div className="flex gap-4 border-t border-line pt-4">
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
-            >
-              GitHub
-            </a>
-          )}
-          {project.demo && (
-            <a
-              href={project.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
-            >
-              Live demo
-            </a>
-          )}
-        </div>
-      )}
-    </div>
+      <div className="flex gap-4 border-t border-line pt-4">
+        <a
+          href={project.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
+        >
+          Source on GitHub ↗
+        </a>
+        {project.demo && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
+          >
+            Live demo ↗
+          </a>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -191,7 +113,7 @@ export default function ProjectsPage() {
               Where ideas become <span className="italic text-signal">code</span>
             </h1>
             <p className="mt-6 max-w-xl font-sans text-base leading-relaxed text-white/50">
-              A running log of builds, from shipped and stable to still catching fire.
+              Published work only, newest first. Every project links to its source.
             </p>
           </Reveal>
 
@@ -214,9 +136,9 @@ export default function ProjectsPage() {
           </Reveal>
 
           <Reveal delay={0.15}>
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
               {filteredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard key={project.slug} project={project} />
               ))}
             </div>
           </Reveal>

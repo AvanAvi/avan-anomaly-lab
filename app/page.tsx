@@ -8,6 +8,7 @@ import Research from "@/components/sections/Research";
 import Projects from "@/components/sections/Projects";
 import ContactSection from "@/components/sections/ContactSection";
 import FieldBackground from "@/components/effects/FieldBackground";
+import { HAS_PUBLISHED_RESEARCH } from "@/lib/research";
 
 export default function Home() {
   return (
@@ -25,9 +26,11 @@ export default function Home() {
         <div id="writings" className="scroll-mt-20">
           <Writings />
         </div>
-        <div id="research" className="scroll-mt-20">
-          <Research />
-        </div>
+        {HAS_PUBLISHED_RESEARCH && (
+          <div id="research" className="scroll-mt-20">
+            <Research />
+          </div>
+        )}
         <div id="projects" className="scroll-mt-20">
           <Projects />
         </div>

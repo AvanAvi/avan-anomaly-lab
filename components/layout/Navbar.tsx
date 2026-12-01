@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils/cn";
+import { HAS_PUBLISHED_RESEARCH } from "@/lib/research";
 
+// Research only appears once lib/research.ts has a published project.
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "writings", label: "Writings" },
-  { id: "research", label: "Research" },
+  ...(HAS_PUBLISHED_RESEARCH ? [{ id: "research", label: "Research" }] : []),
   { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ];

@@ -125,11 +125,16 @@ function ThrustPlume({ active }: { active: boolean }) {
 
 interface EMDriveTransitionProps {
   onComplete: () => void;
+  /** Shown in place of the animation when the visitor prefers reduced motion. */
+  destinationLabel?: string;
 }
 
 const STAGE_LABEL = ["Calibrating cavity", "Resonance building", "Thrust detected"];
 
-export default function EMDriveTransition({ onComplete }: EMDriveTransitionProps) {
+export default function EMDriveTransition({
+  onComplete,
+  destinationLabel = "ENTERING SCIENCE AND TECH",
+}: EMDriveTransitionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [stage, setStage] = useState(0);
   const [fadeOut, setFadeOut] = useState(false);
@@ -152,7 +157,7 @@ export default function EMDriveTransition({ onComplete }: EMDriveTransitionProps
   if (prefersReducedMotion) {
     return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950">
-        <p className="font-mono text-sm tracking-[0.2em] text-signal/70">ENTERING SCIENCE AND TECH</p>
+        <p className="font-mono text-sm tracking-[0.2em] text-signal/70">{destinationLabel}</p>
       </div>
     );
   }

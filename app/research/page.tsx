@@ -6,10 +6,10 @@ import Reveal from "@/components/ui/Reveal";
 import ResearchCard from "@/components/research/ResearchCard";
 import PenNameNote from "@/components/research/PenNameNote";
 import Link from "next/link";
-import { PROJECTS, THEME_LABEL } from "@/lib/research";
+import { PUBLISHED_PROJECTS, THEME_LABEL } from "@/lib/research";
 
 export default function ResearchIndexPage() {
-  const featured = PROJECTS.find((p) => p.paper);
+  const featured = PUBLISHED_PROJECTS.find((p) => p.paper);
 
   return (
     <div className="relative min-h-screen">
@@ -57,7 +57,7 @@ export default function ResearchIndexPage() {
           <Reveal delay={0.1}>
             <p className="mt-16 font-mono text-xs tracking-[0.2em] text-white/40">ALL PROJECTS</p>
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {PROJECTS.map((project) => (
+              {PUBLISHED_PROJECTS.map((project) => (
                 <ResearchCard key={project.slug} project={project} />
               ))}
             </div>

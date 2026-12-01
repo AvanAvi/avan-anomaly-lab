@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { getProject, PROJECTS } from "@/lib/research";
+import { getProject, PUBLISHED_PROJECTS } from "@/lib/research";
 
 export function generateStaticParams() {
-  return PROJECTS.map((project) => ({ slug: project.slug }));
+  return PUBLISHED_PROJECTS.map((project) => ({ slug: project.slug }));
 }
 
-// Only the projects listed in lib/research.ts exist; anything else 404s.
+// Only published projects in lib/research.ts exist; anything else 404s.
 export const dynamicParams = false;
 
 export async function generateMetadata({

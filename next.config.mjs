@@ -46,7 +46,8 @@ const securityHeaders = [
 
 // Static interactive figures the site embeds in its own pages. These
 // may be framed by this origin only; everything else stays unframeable.
-const EMBEDDABLE_DEMOS = ['/research/unconventional-propulsion/hypersonic-cruiser.html'];
+// Add a path under /public here when a page embeds a demo with <DemoEmbed>.
+const EMBEDDABLE_DEMOS = [];
 const embedCsp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
 
 const nextConfig = {

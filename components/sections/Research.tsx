@@ -4,7 +4,7 @@ import { useTransition } from "@/app/transition-provider";
 import Reveal from "@/components/ui/Reveal";
 import SignalButton from "@/components/ui/SignalButton";
 import PenNameNote from "@/components/research/PenNameNote";
-import { PROJECTS, THEME_LABEL } from "@/lib/research";
+import { PUBLISHED_PROJECTS, THEME_LABEL } from "@/lib/research";
 
 export default function Research() {
   const { startTransition } = useTransition();
@@ -28,7 +28,7 @@ export default function Research() {
 
         <Reveal delay={0.2} className="mt-12">
           <div className="grid gap-3 border-y border-line py-6 sm:grid-cols-3">
-            {PROJECTS.map((project) => (
+            {PUBLISHED_PROJECTS.map((project) => (
               <div key={project.slug}>
                 <p className="font-mono text-[11px] tracking-wide text-white/40">
                   {THEME_LABEL[project.theme]}
