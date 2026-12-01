@@ -53,6 +53,23 @@ export const PROJECTS: Project[] = [
     repo: "https://github.com/AvanAvi/mini-rag",
   },
   {
+    slug: "proofcrawl",
+    title: "proofcrawl",
+    years: "2026",
+    tagline: "A Rust crawler built around evidence: a receipt for every URL it considers, including the ones it skips.",
+    summary:
+      "A self-hostable web crawler in Rust whose main output is evidence. Every URL it considers, allowed or denied, gets a receipt recording the crawler's declared identity and purpose, the site signals it observed, and the rule and reasons behind the decision. The scope is deliberately limited to that evidence core, and the end-to-end crawl pipeline is not built yet.",
+    highlights: [
+      "Parsers for robots.txt, Content-Signal, TDMRep, ai.txt, X-Robots-Tag and meta robots, feeding a policy evaluator that records why each URL was allowed or denied.",
+      "Receipt types with canonical JSON encoding, SHA-256 hashing and a versioned receipt schema.",
+      "An SSRF-safe HTTP client on reqwest and rustls, tested against a local mock site.",
+      "Strict gates in CI: no unsafe code, no unwrap or panic, documented public items, cargo-audit, cargo-deny and a custom convention checker.",
+    ],
+    tags: ["Rust", "Web crawling", "tokio", "Security"],
+    status: "active",
+    repo: "https://github.com/AvanAvi/rust_webscrapper",
+  },
+  {
     slug: "infinite-trials",
     title: "Infinite Trials",
     years: "2019–2026",
