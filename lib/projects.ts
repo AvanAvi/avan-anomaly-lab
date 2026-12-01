@@ -7,7 +7,22 @@
 // to change: the filter tags, the stats and the home page count are all
 // derived from this list.
 
-export type ProjectStatus = "released" | "active";
+export type ProjectStatus = "released" | "active" | "completed";
+
+/** One box in a project's flow diagram. */
+export interface FlowNode {
+  label: string;
+  /** Optional short note under the label, such as a tool or a number. */
+  detail?: string;
+}
+
+/**
+ * One row of the flow diagram. A step with one node is a plain box;
+ * a step with two or more draws them side by side (work done in parallel).
+ */
+export interface FlowStep {
+  nodes: FlowNode[];
+}
 
 export interface Project {
   /** Stable id, used as the React key. Usually the repository name. */
@@ -17,11 +32,12 @@ export interface Project {
   years: string;
   /** One sentence for the home page list. */
   tagline: string;
-  /** Two or three plain sentences: what it is and what it does. */
+  /** A short plain paragraph: what it is and what it does. */
   summary: string;
-  /** Short, specific facts a reader can verify in the repository. */
-  highlights: string[];
+  /** Tech stack. Also used as the filter tags on the workshop page. */
   tags: string[];
+  /** How the project works, top to bottom, drawn as a diagram. */
+  flow: FlowStep[];
   status: ProjectStatus;
   /** Public source code. Required: unpublished work does not go here. */
   repo: string;
@@ -32,6 +48,7 @@ export interface Project {
 export const STATUS_LABELS: Record<ProjectStatus, { label: string; tone: "positive" | "active" | "neutral" }> = {
   released: { label: "Released", tone: "positive" },
   active: { label: "Active", tone: "active" },
+  completed: { label: "Completed", tone: "neutral" },
 };
 
 export const PROJECTS: Project[] = [
@@ -39,16 +56,22 @@ export const PROJECTS: Project[] = [
     slug: "mini-rag",
     title: "mini-rag",
     years: "2026",
-    tagline: "Hybrid keyword and embedding search that answers from a small local corpus, or says it can't.",
+    tagline: "Answers questions from a small set of documents, and says so when the answer isn't there.",
     summary:
-      "A small hybrid-retrieval question-answering pipeline over a local corpus of 20 English Wikipedia articles on fusion, reactor safety and industrial control systems. It combines BM25 keyword search with dense embedding search, merges the two rankings with reciprocal rank fusion, and only answers when the best match clears a threshold, so a question the corpus can't answer gets \"Not found in the corpus.\" instead of a guess.",
-    highlights: [
-      "Built-in evaluation on 31 hand-written questions (25 answerable, 6 unanswerable) comparing BM25, dense and hybrid retrieval at two chunk sizes with hit@k, recall@k and MRR.",
-      "Reports its own limits: on this question set hybrid search did not beat dense search alone, and the README says so with the numbers.",
-      "One TOML file configures corpus, chunking, embedding model and answer generator, with commands to build a question set and recalibrate the threshold for a new corpus or model.",
-      "393 tests and 34 logged design decisions, each with its reasons and trade-offs.",
+      "A small question-answering tool written in Python. You ask a question and it looks through 20 Wikipedia articles on fusion, reactor safety and industrial control systems. It searches two ways at once, by matching keywords and by matching meaning, then merges the two result lists. If nothing is a close enough match, it replies \"Not found in the corpus.\" instead of guessing. It also comes with an evaluation that measures how well each search method finds the right passage.",
+    tags: ["Python", "BM25", "fastembed", "NumPy"],
+    flow: [
+      { nodes: [{ label: "Your question" }] },
+      { nodes: [{ label: "20 articles, cut into chunks", detail: "500 characters each" }] },
+      {
+        nodes: [
+          { label: "Keyword search", detail: "BM25" },
+          { label: "Meaning search", detail: "embeddings" },
+        ],
+      },
+      { nodes: [{ label: "Merge the two rankings", detail: "reciprocal rank fusion" }] },
+      { nodes: [{ label: "Best passages, or \"not found\"" }] },
     ],
-    tags: ["Python", "RAG", "BM25", "Embeddings", "Evaluation"],
     status: "released",
     repo: "https://github.com/AvanAvi/mini-rag",
   },
@@ -56,16 +79,22 @@ export const PROJECTS: Project[] = [
     slug: "proofcrawl",
     title: "proofcrawl",
     years: "2026",
-    tagline: "A Rust crawler built around evidence: a receipt for every URL it considers, including the ones it skips.",
+    tagline: "A Rust web crawler that keeps a record of every page it fetches or skips, and why.",
     summary:
-      "A self-hostable web crawler in Rust whose main output is evidence. Every URL it considers, allowed or denied, gets a receipt recording the crawler's declared identity and purpose, the site signals it observed, and the rule and reasons behind the decision. The scope is deliberately limited to that evidence core, and the end-to-end crawl pipeline is not built yet.",
-    highlights: [
-      "Parsers for robots.txt, Content-Signal, TDMRep, ai.txt, X-Robots-Tag and meta robots, feeding a policy evaluator that records why each URL was allowed or denied.",
-      "Receipt types with canonical JSON encoding, SHA-256 hashing and a versioned receipt schema.",
-      "An SSRF-safe HTTP client on reqwest and rustls, tested against a local mock site.",
-      "Strict gates in CI: no unsafe code, no unwrap or panic, documented public items, cargo-audit, cargo-deny and a custom convention checker.",
+      "A web crawler written in Rust that keeps a record of its own decisions. Before touching a page it reads the site's rules, such as robots.txt, ai.txt and the newer AI-usage signals, and decides whether it's allowed. Every decision, including a refusal, is saved as a receipt with a SHA-256 hash, so anyone can check later what the crawler saw and why it acted. The rule parsers, the policy check and the receipts work today. The full crawl loop isn't built yet.",
+    tags: ["Rust", "tokio", "reqwest", "rustls", "serde"],
+    flow: [
+      { nodes: [{ label: "A URL to consider" }] },
+      { nodes: [{ label: "Read the site's rules", detail: "robots.txt, ai.txt, TDMRep, headers" }] },
+      { nodes: [{ label: "Policy check", detail: "allow or deny, with reasons" }] },
+      {
+        nodes: [
+          { label: "Allowed", detail: "fetch safely" },
+          { label: "Denied", detail: "skip the page" },
+        ],
+      },
+      { nodes: [{ label: "Receipt for the decision", detail: "hashed with SHA-256" }] },
     ],
-    tags: ["Rust", "Web crawling", "tokio", "Security"],
     status: "active",
     repo: "https://github.com/AvanAvi/rust_webscrapper",
   },
@@ -73,17 +102,64 @@ export const PROJECTS: Project[] = [
     slug: "infinite-trials",
     title: "Infinite Trials",
     years: "2019–2026",
-    tagline: "Integer partition numbers as a password encoding, an honest analysis of why V1 fails, and a keyed, reversible V3.",
+    tagline: "An undergraduate idea for encoding passwords with partition numbers, why it failed, and a working redesign.",
     summary:
-      "A long-running project on integer partition numbers as a basis for password encoding. Version 1, an undergraduate project in Python, mapped each character to a partition number and summed them. A later analysis showed why that can't be decrypted exactly: addition ignores character order and collides heavily, so the 10-character password \"password12\" shares its value with 166,165 other character multisets.",
-    highlights: [
-      "Version 2 in C++17 with GMP and CMake: meet-in-the-middle, backtracking-with-pruning and hybrid decryption strategies, built and tested in CI.",
-      "Version 3 is a different, reversible construction: base-62 encoding, a keyed Feistel network with an HMAC-SHA256 round function and cycle walking, then unranking into a partition.",
-      "A written threat model states what Version 3 does not cover: deterministic encryption, a custom unaudited Feistel construction, and ciphertext length leaking password length.",
-      "An interactive browser showcase in TypeScript and Vite, with the heavy math in a Web Worker, where every number traces to the analysis documents or live computation.",
+      "This started as an undergraduate project: turn each character of a password into an integer partition number and add them up. A later analysis showed the flaw. Addition throws away the order of the characters, so many passwords end up with the same value and can't be recovered. Version 2 in C++ tries to search for the original anyway. Version 3 is a new design that is keyed and fully reversible, with a written threat model of what it doesn't protect against. A browser walkthrough lets you try each step.",
+    tags: ["Python", "C++", "GMP", "TypeScript", "Vite"],
+    flow: [
+      { nodes: [{ label: "Password" }] },
+      { nodes: [{ label: "Read it as one big number", detail: "base 62" }] },
+      { nodes: [{ label: "Scramble it with a secret key", detail: "Feistel network, HMAC-SHA256" }] },
+      { nodes: [{ label: "Turn the number into a partition" }] },
+      { nodes: [{ label: "Reverse every step with the key", detail: "to get the password back" }] },
     ],
-    tags: ["Python", "C++", "TypeScript", "Cryptography", "Number theory"],
     status: "active",
     repo: "https://github.com/AvanAvi/Infinite_Trials",
+  },
+  {
+    slug: "book-mgmt",
+    title: "Book Management",
+    years: "2025",
+    tagline: "A Spring Boot app for managing books and categories, built test-first with full test coverage.",
+    summary:
+      "A web app for keeping a library of books sorted into categories. You can add, edit and delete books and categories through web pages or through a REST API, and the data lives in a MySQL database run with Docker. It was built test-first, with unit, integration and end-to-end tests. Line coverage and mutation coverage are both at 100%, and every push is checked in CI.",
+    tags: ["Java", "Spring Boot", "MySQL", "Docker", "JUnit", "Selenium"],
+    flow: [
+      {
+        nodes: [
+          { label: "Web pages", detail: "Thymeleaf" },
+          { label: "REST API", detail: "JSON" },
+        ],
+      },
+      { nodes: [{ label: "Controllers" }] },
+      { nodes: [{ label: "Services", detail: "books and categories" }] },
+      { nodes: [{ label: "Repositories", detail: "Spring Data JPA" }] },
+      { nodes: [{ label: "MySQL database", detail: "in Docker" }] },
+    ],
+    status: "completed",
+    repo: "https://github.com/AvanAvi/book-mgmt",
+  },
+  {
+    slug: "rusty-server",
+    title: "RustyServer",
+    years: "2024",
+    tagline: "A small multithreaded web server in Rust, written with only the standard library.",
+    summary:
+      "A small web server written in Rust with no outside libraries. It listens for browser connections and hands each one to a pool of four worker threads, so a slow request doesn't hold up the others. It returns a home page or a 404 page, and when it stops, it waits for every worker to finish before closing.",
+    tags: ["Rust", "Threads", "TCP"],
+    flow: [
+      { nodes: [{ label: "Browser request" }] },
+      { nodes: [{ label: "TCP listener", detail: "port 7878" }] },
+      { nodes: [{ label: "Thread pool", detail: "4 workers share a queue" }] },
+      {
+        nodes: [
+          { label: "Known page", detail: "index.html" },
+          { label: "Anything else", detail: "404.html" },
+        ],
+      },
+      { nodes: [{ label: "Clean shutdown", detail: "every worker finishes" }] },
+    ],
+    status: "completed",
+    repo: "https://github.com/AvanAvi/Rust_Server_Project",
   },
 ];

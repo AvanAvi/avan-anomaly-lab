@@ -3,6 +3,7 @@
 import { useState } from "react";
 import BackLink from "@/components/ui/BackLink";
 import FieldBackground from "@/components/effects/FieldBackground";
+import FlowDiagram from "@/components/ui/FlowDiagram";
 import Reveal from "@/components/ui/Reveal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import StatsRow from "@/components/ui/StatsRow";
@@ -15,56 +16,55 @@ const STATS = [
   { value: PROJECTS.length, label: "Projects" },
   { value: PROJECTS.filter((p) => p.status === "released").length, label: "Released" },
   { value: PROJECTS.filter((p) => p.status === "active").length, label: "Active" },
+  { value: PROJECTS.filter((p) => p.status === "completed").length, label: "Completed" },
 ];
 
 function ProjectCard({ project }: { project: Project }) {
   const status = STATUS_LABELS[project.status];
 
   return (
-    <article className="group flex h-full flex-col border border-line p-6 transition-colors duration-300 hover:border-signal/40 md:p-8">
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <h2 className="font-display text-2xl text-white md:text-3xl">{project.title}</h2>
-        <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-      </div>
-      <p className="mb-5 font-mono text-[11px] tracking-wide text-white/35">{project.years}</p>
+    <article className="group grid gap-8 border border-line p-6 transition-colors duration-300 hover:border-signal/40 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:p-8">
+      <div className="flex min-w-0 flex-col">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h2 className="font-display text-2xl text-white md:text-3xl">{project.title}</h2>
+          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+        </div>
+        <p className="mb-5 font-mono text-[11px] tracking-wide text-white/35">{project.years}</p>
 
-      <p className="mb-5 font-sans text-sm leading-relaxed text-white/60">{project.summary}</p>
+        <p className="mb-6 flex-1 font-sans text-sm leading-relaxed text-white/60 md:text-[15px]">
+          {project.summary}
+        </p>
 
-      <ul className="mb-6 flex-1 space-y-2">
-        {project.highlights.map((point) => (
-          <li key={point} className="flex gap-3 font-sans text-sm leading-relaxed text-white/50">
-            <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 bg-signal/60" />
-            {point}
-          </li>
-        ))}
-      </ul>
+        <p className="mb-2 font-mono text-[10px] tracking-[0.3em] text-white/35">BUILT WITH</p>
+        <div className="mb-5 flex flex-wrap gap-2">
+          {project.tags.map((tag) => (
+            <TagChip key={tag}>{tag}</TagChip>
+          ))}
+        </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {project.tags.map((tag) => (
-          <TagChip key={tag}>{tag}</TagChip>
-        ))}
-      </div>
-
-      <div className="flex gap-4 border-t border-line pt-4">
-        <a
-          href={project.repo}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
-        >
-          Source on GitHub ↗
-        </a>
-        {project.demo && (
+        <div className="flex gap-4 border-t border-line pt-4">
           <a
-            href={project.demo}
+            href={project.repo}
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
           >
-            Live demo ↗
+            Source on GitHub ↗
           </a>
-        )}
+          {project.demo && (
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs text-signal/70 transition-colors hover:text-signal"
+            >
+              Live demo ↗
+            </a>
+          )}
+        </div>
       </div>
+
+      <FlowDiagram steps={project.flow} title={project.title} />
     </article>
   );
 }
@@ -136,7 +136,7 @@ export default function ProjectsPage() {
           </Reveal>
 
           <Reveal delay={0.15}>
-            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className="mt-8 grid gap-6">
               {filteredProjects.map((project) => (
                 <ProjectCard key={project.slug} project={project} />
               ))}
